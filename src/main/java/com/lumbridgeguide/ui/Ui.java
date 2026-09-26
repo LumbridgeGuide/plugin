@@ -20,18 +20,18 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-final class Ui {
+public final class Ui {
 
-    static final int CONTENT_WIDTH = 188;
+    public static final int CONTENT_WIDTH = 188;
 
-    static JLabel label(String text, float size, int style, Color color) {
+    public static JLabel label(String text, float size, int style, Color color) {
         JLabel label = new JLabel(text);
         label.setFont(FontManager.getRunescapeFont());
         label.setForeground(color);
         return label;
     }
 
-    static WrapText wrapped(String text, int width, float size, int style, Color color) {
+    public static WrapText wrapped(String text, int width, float size, int style, Color color) {
         WrapText wrapText = new WrapText(width);
         wrapText.setFont(FontManager.getRunescapeFont());
         wrapText.setForeground(color);
@@ -39,7 +39,7 @@ final class Ui {
         return wrapText;
     }
 
-    static JButton button(String text, Color background, Color foreground, Color hover) {
+    public static JButton button(String text, Color background, Color foreground, Color hover) {
         JButton button = new JButton(text);
         button.setFont(FontManager.getRunescapeFont());
         button.setForeground(foreground);
@@ -64,28 +64,28 @@ final class Ui {
         return button;
     }
 
-    static JButton primaryButton(String text) {
+    public static JButton primaryButton(String text) {
         return button(text, LumbridgeGuideTheme.ACCENT, LumbridgeGuideTheme.TEXT_INVERSE,
                 LumbridgeGuideTheme.ACCENT_HOVER);
     }
 
-    static JButton secondaryButton(String text) {
+    public static JButton secondaryButton(String text) {
         return button(text, LumbridgeGuideTheme.SURFACE_OVERLAY, LumbridgeGuideTheme.TEXT_PRIMARY,
                 LumbridgeGuideTheme.BORDER);
     }
 
-    static class WrapText extends JComponent {
+    public static class WrapText extends JComponent {
 
         private final int wrapWidth;
         private List<String> lines = new ArrayList<>();
         private String text = "";
 
-        WrapText(int wrapWidth) {
+        public WrapText(int wrapWidth) {
             this.wrapWidth = wrapWidth;
             setAlignmentX(LEFT_ALIGNMENT);
         }
 
-        void setText(String newText) {
+        public void setText(String newText) {
             text = newText == null ? "" : newText;
             lines = wrapLines();
             revalidate();
@@ -147,14 +147,14 @@ final class Ui {
         }
     }
 
-    static class Badge extends JComponent {
+    public static class Badge extends JComponent {
 
         private final String text;
         private final Color background;
         private final Color foreground;
         private final Font font = FontManager.getRunescapeFont();
 
-        Badge(String text, Color background, Color foreground) {
+        public Badge(String text, Color background, Color foreground) {
             this.text = text;
             this.background = background;
             this.foreground = foreground;
@@ -188,13 +188,13 @@ final class Ui {
         }
     }
 
-    static class CheckIcon implements Icon {
+    public static class CheckIcon implements Icon {
 
         private static final int SIZE = 14;
 
         private final Color color;
 
-        CheckIcon(Color color) {
+        public CheckIcon(Color color) {
             this.color = color;
         }
 
