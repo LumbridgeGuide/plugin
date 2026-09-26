@@ -2,7 +2,7 @@ package com.lumbridgeguide.ui;
 
 import java.awt.Color;
 
-public final class LumbridgeGuideTheme {
+public final class Theme {
 
     public static final Color PANEL_BACKGROUND = new Color(0x1A1A1E);
     public static final Color SURFACE_RAISED = new Color(0x242428);
@@ -35,6 +35,6 @@ public final class LumbridgeGuideTheme {
         }
     }
 
-    private LumbridgeGuideTheme() {
+    private Theme() {
     }
 }
