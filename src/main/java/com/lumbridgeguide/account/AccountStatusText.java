@@ -1,9 +1,8 @@
 package com.lumbridgeguide.account;
 
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Value;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AccountStatusText {
@@ -15,11 +14,10 @@ public final class AccountStatusText {
         MUTED
     }
 
-    @Getter
-    @AllArgsConstructor
-    static final class Line {
-        private final String text;
-        private final Tone tone;
+    @Value
+    static class Line {
+        String text;
+        Tone tone;
     }
 
     static Line forStatus(String status) {
@@ -42,8 +40,7 @@ public final class AccountStatusText {
         }
     }
 
-    /** The status an error code implies, or null when the error says nothing about the link */
-    static String statusForError(String errorCode) {
+    static String impliedLinkStatus(String errorCode) {
         if (errorCode == null) {
             return null;
         }
@@ -61,7 +58,33 @@ public final class AccountStatusText {
         }
     }
 
-    static String accountType(int ironmanVarbit) {
+    static String accountTypeLabel(String accountType) {
+        if (accountType == null) {
+            return "";
+        }
+        switch (accountType) {
+            case "IRONMAN":
+                return "Ironman";
+            case "ULTIMATE_IRONMAN":
+                return "Ultimate ironman";
+            case "HARDCORE_IRONMAN":
+                return "Hardcore ironman";
+            case "GROUP_IRONMAN":
+                return "Group ironman";
+            case "HARDCORE_GROUP_IRONMAN":
+                return "Hardcore group ironman";
+            case "UNRANKED_GROUP_IRONMAN":
+                return "Unranked group ironman";
+            default:
+                return "Main";
+        }
+    }
+
+    static String statusBadge(String status) {
+        return status == null ? "" : status.replace('_', ' ');
+    }
+
+    static String accountTypeForIronmanVarbit(int ironmanVarbit) {
         switch (ironmanVarbit) {
             case 1:
                 return "IRONMAN";
@@ -76,7 +99,7 @@ public final class AccountStatusText {
             case 6:
                 return "UNRANKED_GROUP_IRONMAN";
             default:
-                return "REGULAR";
+                return "MAIN";
         }
     }
 }
