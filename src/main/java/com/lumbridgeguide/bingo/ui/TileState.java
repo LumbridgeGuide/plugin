@@ -6,11 +6,13 @@ import com.lumbridgeguide.bingo.data.PluginProgressData;
 import com.lumbridgeguide.bingo.data.PluginStandingData;
 import com.lumbridgeguide.bingo.data.PluginTeamData;
 import com.lumbridgeguide.bingo.data.PluginTileData;
+import lombok.experimental.UtilityClass;
 
 import java.util.Locale;
 import java.util.OptionalLong;
 
-final class TileState {
+@UtilityClass
+class TileState {
 
     static boolean isMine(PluginTileData tile, PluginBoardData board) {
         PluginTeamData team = board.getMyTeam();
@@ -83,8 +85,5 @@ final class TileState {
     private static String trim(double value) {
         String text = String.format(Locale.UK, "%.1f", value);
         return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
-    }
-
-    private TileState() {
     }
 }
