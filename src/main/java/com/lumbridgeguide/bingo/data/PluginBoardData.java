@@ -17,7 +17,6 @@ public class PluginBoardData {
     private String webUrl;
     private PluginTeamData myTeam;
     private List<PluginTileData> tiles;
-    private List<PluginStandingData> standings;
-    private List<PluginClaimData> recentClaims;
+    private PluginTeamSummary teamSummary;
 }
 

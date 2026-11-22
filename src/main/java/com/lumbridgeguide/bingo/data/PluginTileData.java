@@ -20,6 +20,7 @@ public class PluginTileData {
     private Integer killCount;
     private boolean claimed;
     private String claimedByTeamId;
+    private String claimedByTeamName;
     private List<PluginProgressData> progress;
     private String proofStatus;
 
