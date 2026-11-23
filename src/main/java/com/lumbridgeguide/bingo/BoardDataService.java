@@ -60,9 +60,7 @@ public class BoardDataService {
     }
 
     public boolean hasCachedData() {
-        return cachedData != null
-                && cachedData.getBoards() != null
-                && !cachedData.getBoards().isEmpty();
+        return cachedData != null && cachedData.getBoards() != null;
     }
 
     public void refresh() {

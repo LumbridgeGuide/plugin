@@ -18,5 +18,9 @@ public class PluginBoardData {
     private PluginTeamData myTeam;
     private List<PluginTileData> tiles;
     private PluginTeamSummary teamSummary;
+
+    public List<PluginTileData> tiles() {
+        return tiles == null ? List.of() : tiles;
+    }
 }
 
