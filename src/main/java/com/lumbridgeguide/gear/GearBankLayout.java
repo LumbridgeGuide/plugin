@@ -10,10 +10,10 @@ import java.util.Map;
 @UtilityClass
 public class GearBankLayout {
 
-    public static final int COLUMNS = 8;
-    public static final int PADDING_ROWS = 1;
+    private static final int COLUMNS = 8;
+    private static final int PADDING_ROWS = 1;
     private static final int CONTENT_ROWS = 7;
-    public static final int ROWS = CONTENT_ROWS + 2 * PADDING_ROWS;
+    private static final int ROWS = CONTENT_ROWS + 2 * PADDING_ROWS;
 
     private static final int INVENTORY_COLUMN = 4;
     private static final int INVENTORY_WIDTH = 4;

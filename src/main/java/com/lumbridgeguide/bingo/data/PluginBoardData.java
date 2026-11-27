@@ -8,8 +8,6 @@ import java.util.List;
 public class PluginBoardData {
     private String id;
     private String title;
-    private String description;
-    private int gridSize;
     private String startsAt;
     private String endsAt;
     private String verificationCode;
