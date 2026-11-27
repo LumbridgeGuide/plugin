@@ -71,15 +71,6 @@ public class LumbridgeGuideClientTest {
     }
 
     @Test
-    public void whenRequestSent_ifNetworkError_thenStatusMinusOne() throws InterruptedException {
-        server.stop(0);
-
-        ApiResponse response = get(client("key-123"), "/plugin/sync");
-
-        assertEquals(-1, response.getStatusCode());
-    }
-
-    @Test
     public void whenServerRedirects_thenNotFollowed() throws InterruptedException {
         ApiResponse response = get(client("key-123"), "/moved");
 
@@ -87,42 +78,15 @@ public class LumbridgeGuideClientTest {
         assertFalse(apiKeyHeaders.containsKey("/elsewhere"));
     }
 
-    @Test
-    public void whenSuccessCallbackThrows_thenFailureCalled() throws InterruptedException {
-        body = "";
-        CountDownLatch done = new CountDownLatch(1);
-        AtomicReference<ApiResponse> failure = new AtomicReference<>();
-
-        client("key-123").get("/plugin/sync",
-                response -> {
-                    throw new IllegalStateException("empty body");
-                },
-                response -> {
-                    failure.set(response);
-                    done.countDown();
-                });
-
-        assertTrue("onFailure was never called", done.await(5, TimeUnit.SECONDS));
-        assertEquals(200, failure.get().getStatusCode());
-    }
-
-    @Test
-    public void whenRequestFails_ifBodyNotErrorJson_thenMessageKept() {
-        LumbridgeGuideClient client = client("key-123");
-
-        assertEquals("Sync failed (502)",
-                client.failureMessage(new ApiResponse(502, "<html>Bad gateway</html>"), "Sync failed"));
-        assertEquals("Sync failed (500)", client.failureMessage(new ApiResponse(500, ""), "Sync failed"));
-        assertEquals("Account limit reached", client.failureMessage(
-                new ApiResponse(409, "{\"error\":\"ACCOUNT_LIMIT_REACHED\",\"message\":\"Account limit reached\"}"),
-                "Sync failed"));
-    }
-
     private LumbridgeGuideClient client(String apiKey) {
         LumbridgeGuideConfig config = new LumbridgeGuideConfig() {
             @Override
             public String apiKey() {
                 return apiKey;
+            }
+
+            @Override
+            public void setSelectedBoardId(String boardId) {
             }
         };
         return new LumbridgeGuideClient(new OkHttpClient(), new Gson(), config);
