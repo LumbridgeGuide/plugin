@@ -37,6 +37,7 @@ public class Components {
         JLabel label = new JLabel(text);
         label.setFont(font);
         label.setForeground(colour);
+        label.putClientProperty("html.disable", Boolean.TRUE);
         return label;
     }
 

@@ -30,14 +30,18 @@ public class TileCompletePopup {
     private final Client client;
     private final ClientThread clientThread;
 
-    public void show(String title, String message, Runnable onOpen) {
+    public void show(String title, String message, Runnable onOpen, Runnable onSkip) {
         clientThread.invokeLater(new BooleanSupplier() {
             private long openedAt = -1;
             private WidgetNode node;
 
             @Override
             public boolean getAsBoolean() {
+                if (client.getGameState() == GameState.LOADING) {
+                    return false;
+                }
                 if (client.getGameState() != GameState.LOGGED_IN) {
+                    onSkip.run();
                     return true;
                 }
                 if (openedAt < 0) {
@@ -62,7 +66,7 @@ public class TileCompletePopup {
     private void closeWhenFinished(WidgetNode node) {
         clientThread.invokeLater(() -> {
             if (client.getGameState() != GameState.LOGGED_IN) {
-                return true;
+                return client.getGameState() != GameState.LOADING;
             }
             Widget panel = client.getWidget(NOTIFICATION_INTERFACE, NOTIFICATION_PANEL);
             if (panel != null && panel.getWidth() > 0) {
