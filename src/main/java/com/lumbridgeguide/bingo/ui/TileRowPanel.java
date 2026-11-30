@@ -66,7 +66,6 @@ public class TileRowPanel extends JPanel {
         textColumn.setOpaque(false);
         JLabel title = Components.label(tile.getTitle(), Components.REGULAR,
                 takenByOther ? Theme.TEXT_SECONDARY : Theme.TEXT_PRIMARY);
-        title.setToolTipText(tile.getTitle());
         textColumn.add(title);
         JLabel meta = Components.label(metaText(tile, board, mine, tracked), Components.SMALL,
                 mine ? teamColour : Theme.TEXT_MUTED);
