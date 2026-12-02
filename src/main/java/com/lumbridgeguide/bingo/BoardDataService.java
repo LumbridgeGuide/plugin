@@ -3,10 +3,12 @@ package com.lumbridgeguide.bingo;
 import com.lumbridgeguide.LumbridgeGuideConfig;
 import com.lumbridgeguide.api.ApiResponse;
 import com.lumbridgeguide.api.LumbridgeGuideClient;
+import com.lumbridgeguide.bingo.data.PluginBoardChanges;
 import com.lumbridgeguide.bingo.data.PluginBoardData;
 import com.lumbridgeguide.bingo.data.PluginPollRequest;
 import com.lumbridgeguide.bingo.data.PluginPollResponse;
 import com.lumbridgeguide.bingo.data.PluginProofResult;
+import com.lumbridgeguide.bingo.data.PluginTileData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -104,7 +106,7 @@ public class BoardDataService {
                 return;
             }
             polling = true;
-            request = new PluginPollRequest(new HashMap<>(versions), cursor, List.copyOf(unacknowledged));
+            request = new PluginPollRequest(new HashMap<>(versions), cursor, List.copyOf(unacknowledged), true);
         }
         apiClient.post("/plugin/poll", request, this::handlePoll, this::handleFailure);
     }
@@ -137,10 +139,29 @@ public class BoardDataService {
         if (poll.getBoards() != null) {
             poll.getBoards().forEach(board -> boards.put(board.getId(), board));
         }
+        if (poll.getBoardChanges() != null) {
+            poll.getBoardChanges().forEach(this::apply);
+        }
         boards.keySet().retainAll(versions.keySet());
         if (poll.getResults() != null) {
             poll.getResults().stream().map(PluginProofResult::getId).forEach(unacknowledged::add);
         }
+    }
+
+    private void apply(PluginBoardChanges changes) {
+        PluginBoardData board = boards.get(changes.getId());
+        if (board == null) {
+            versions.remove(changes.getId());
+            return;
+        }
+
+        Map<String, PluginTileData> tiles = new LinkedHashMap<>();
+        board.tiles().forEach(tile -> tiles.put(tile.getId(), tile));
+        if (changes.getTiles() != null) {
+            changes.getTiles().forEach(tile -> tiles.put(tile.getId(), tile));
+        }
+        board.setTiles(new ArrayList<>(tiles.values()));
+        board.setTeamSummary(changes.getTeamSummary());
     }
 
     private void handleFailure(ApiResponse response) {

@@ -30,11 +30,11 @@ public class TileProgressCounterTest {
 
         chat(board, "Your <col=ff0000>Vorkath</col> kill count is: <col=ff0000>1,032</col>.");
         chat(board, "Your Vorkath kill count is: 1,033.");
-        assertEquals(Long.valueOf(2), counter.progressFor("vork"));
+        assertEquals(2, counter.progressFor("board", "vork"));
         assertEquals(List.of(), reached);
 
         chat(board, "Your Vorkath kill count is: 1,034.");
-        assertEquals(Long.valueOf(3), counter.progressFor("vork"));
+        assertEquals(3, counter.progressFor("board", "vork"));
         assertEquals(List.of("vork"), reached);
     }
 
@@ -46,7 +46,7 @@ public class TileProgressCounterTest {
         counter.lootReceived(List.of(board), "Goblin", 3029);
         counter.lootReceived(List.of(board), "Abyssal demon", 415);
 
-        assertEquals(Long.valueOf(2), counter.progressFor("demons"));
+        assertEquals(2, counter.progressFor("board", "demons"));
         assertEquals(List.of("demons"), reached);
     }
 
@@ -56,11 +56,11 @@ public class TileProgressCounterTest {
 
         counter.lootReceived(List.of(board), "Vorkath", 8061);
         chat(board, "Your Vorkath kill count is: 50.");
-        assertEquals(Long.valueOf(1), counter.progressFor("vork"));
+        assertEquals(1, counter.progressFor("board", "vork"));
 
         chat(board, "Your Vorkath kill count is: 51.");
         counter.lootReceived(List.of(board), "Vorkath", 8061);
-        assertEquals(Long.valueOf(2), counter.progressFor("vork"));
+        assertEquals(2, counter.progressFor("board", "vork"));
     }
 
     @Test
@@ -73,8 +73,8 @@ public class TileProgressCounterTest {
         chat(board, "Your Vorkath kill count is: 52.");
         counter.lootReceived(List.of(board), "Abyssal demon", 415);
 
-        assertEquals(Long.valueOf(3), counter.progressFor("vork"));
-        assertEquals(Long.valueOf(2), counter.progressFor("demons"));
+        assertEquals(3, counter.progressFor("board", "vork"));
+        assertEquals(2, counter.progressFor("board", "demons"));
     }
 
     private TileProgressCounter newSession() {

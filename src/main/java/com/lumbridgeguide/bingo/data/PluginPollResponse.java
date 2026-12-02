@@ -12,6 +12,7 @@ public class PluginPollResponse {
     private Long cursor;
     private Map<String, Long> versions;
     private List<PluginBoardData> boards;
+    private List<PluginBoardChanges> boardChanges;
     private List<PluginClaimEvent> claims;
     private List<PluginProofResult> results;
     private List<PluginBoardEvent> boardEvents;

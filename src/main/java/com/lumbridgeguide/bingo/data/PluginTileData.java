@@ -24,7 +24,6 @@ public class PluginTileData {
     private boolean claimed;
     private String claimedByTeamId;
     private String claimedByTeamName;
-    private List<PluginProgressData> progress;
     private ProofStatus proofStatus;
 
     public boolean isProofPending() {
