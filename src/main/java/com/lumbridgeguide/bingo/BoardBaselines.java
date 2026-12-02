@@ -34,6 +34,10 @@ public class BoardBaselines {
         return set(tileId, killCount - Math.max(1, lootKills == null ? 0 : lootKills));
     }
 
+    public long lootKills(String tileId) {
+        return baselines.getOrDefault(LOOT_KEY_PREFIX + tileId, 0L);
+    }
+
     public long addLootKill(String tileId) {
         changed = true;
         return baselines.merge(LOOT_KEY_PREFIX + tileId, 1L, Long::sum);

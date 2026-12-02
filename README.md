@@ -6,7 +6,7 @@ The RuneLite companion to [Lumbridge Guide](https://lumbridge.guide), a site for
 
 - **Bingo**: the boards you play in, your team, its tiles and the board code, in the side panel. Optionally your team name before your name in chat.
 - **Tile proof**: when a drop, kill count or XP target matches an open tile, the plugin takes a screenshot of the game view stamped with the board code and the time, and offers to send it as proof. You can also take proof for any tile from its details. Nothing is sent until you press Send proof.
-- **Tile progress**: optionally counts your kills and XP towards kill count and XP tiles, and shows your team's progress.
+- **Tile progress**: optionally counts your kills and XP towards kill count and XP tiles. Your progress stays in the plugin and is never sent.
 - **Chat messages**: claims, decisions on your proof and boards starting or ending appear in your chat box.
 - **Gear**: turn a setup into a bank tag tab, and save what you are wearing and carrying as a new setup.
 - **Account**: link your RuneScape account to your Lumbridge Guide profile and keep its stats and quests up to date.
@@ -27,7 +27,6 @@ The plugin talks only to the Lumbridge Guide API (`api.lumbridge.guide`), and ev
 |---|---|---|
 | The plugin starts, the plugin key changes, you press Refresh, and every few minutes while you are logged in | Asks for changes to your boards, sending the board versions it already has | Shows your boards, new claims, decisions on your proof and boards starting or ending. The website sets the interval |
 | You press Send proof | Sends the screenshot, the tile, the board code, whether the plugin detected it or you took it by hand, what was detected (item, monster, kill count and time) and a fingerprint of the image. For XP tiles it also sends your XP total and the XP gained, plus your account hash when Sync on login and logout is on | Proof for the board's hosts |
-| Once a minute, with Track tile progress on, when your progress changed | Sends your kill count or XP progress on running tiles | Shows your team your progress. Off by default |
 | You press Refresh under the account, or log in with Sync on login and logout on | Sends your account hash | Checks whether this account is linked |
 | You press Sync now | Sends your account details (below) | Links the account on the first sync, then updates it |
 | You log in or out, with Sync on login and logout on | Sends your account details | Keeps a linked account up to date. Off by default, and never links a new account |
@@ -45,7 +44,6 @@ Board data is kept in memory only and is cleared when the plugin key is removed 
   - level and XP for each skill
   - quest points and the state of each quest
 - **Proof**: the screenshot of the game view, chat box included, and the details listed in the table above. Only when you press Send proof.
-- **Tile progress**: your kill count or XP gained on running tiles, only with Track tile progress on.
 - **Setup**: the name you give it, and the worn items, inventory and rune pouch contents you chose to include.
 
 ## Chat messages
@@ -61,7 +59,7 @@ The plugin adds messages to your own chat box. Other players never see them. Eac
 
 - The plugin's settings, including your plugin key and the board you last viewed, in your RuneLite settings. The settings panel masks the key.
 - Proof waiting to be sent: the screenshot and its details under `.runelite/lumbridge-guide/proof/<account hash>/`, at most 10 per account. Each one is deleted once it is sent, you press Not now, or its board ends or the tile no longer needs proof.
-- Tile progress starting points: your kill count and XP when tracking began on each tile, in your RuneLite profile settings.
+- Tile progress: your kill count and XP when tracking began on each tile, and kills counted from loot, in your RuneLite profile settings. This is never sent.
 - Bank tag tabs you make, through RuneLite's Bank Tags plugin, named `lg-<setup name>`. You can edit or delete them like any other tag tab.
 
 See the [privacy policy](https://lumbridge.guide/privacy) for how Lumbridge Guide keeps this data.

@@ -30,16 +30,16 @@ public class BingoChatAnnouncer {
     private final LumbridgeGuideConfig config;
 
     public void announce(PluginPollResponse poll, boolean firstPoll, List<PluginBoardData> boards) {
+        List<PluginProofResult> results = poll.getResults() == null ? new ArrayList<>() : new ArrayList<>(poll.getResults());
         if (!firstPoll && poll.getClaims() != null) {
             List<PluginClaimEvent> oldestFirst = new ArrayList<>(poll.getClaims());
             Collections.reverse(oldestFirst);
             oldestFirst.stream().filter(claim -> shouldAnnounce(claim, boards)).forEach(claim -> send(claim.getBoardTitle(),
-                    escape(claim.getTeamName()) + " claimed " + escape(claim.getTileTitle())));
+                    escape(claim.getTeamName()) + " claimed " + escape(claim.getTileTitle())
+                            + (results.removeIf(result -> earnedBy(result, claim)) ? ". Your proof was accepted!" : "")));
         }
 
-        if (poll.getResults() != null) {
-            poll.getResults().forEach(result -> send(result.getBoardTitle(), resultText(result)));
-        }
+        results.forEach(result -> send(result.getBoardTitle(), resultText(result)));
 
         if (poll.getBoardEvents() != null) {
             poll.getBoardEvents().forEach(event -> send(event.getBoardTitle(), boardEventText(event)));
@@ -57,6 +57,11 @@ public class BingoChatAnnouncer {
             default:
                 return false;
         }
+    }
+
+    private static boolean earnedBy(PluginProofResult result, PluginClaimEvent claim) {
+        return result.getStatus() != ProofStatus.REJECTED && !result.isReversed() && claim.getTileId() != null
+                && claim.getTileId().equals(result.getTileId()) && claim.getBoardId().equals(result.getBoardId());
     }
 
     private static String resultText(PluginProofResult result) {

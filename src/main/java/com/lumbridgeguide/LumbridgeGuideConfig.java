@@ -67,8 +67,8 @@ public interface LumbridgeGuideConfig extends Config {
     @ConfigItem(
             keyName = "trackTileProgress",
             name = "Track tile progress",
-            description = "Count your kills and XP towards kill count and XP tiles on your running boards. Sends "
-                    + "Lumbridge Guide your progress on those tiles once a minute so your team can see it",
+            description = "Count your kills and XP towards kill count and XP tiles on your running boards. "
+                    + "Your progress stays in the plugin and is not sent",
             section = bingoSection,
             position = 3
     )

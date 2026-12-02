@@ -1,7 +1,6 @@
 package com.lumbridgeguide.bingo.ui;
 
 import com.lumbridgeguide.bingo.data.PluginBoardData;
-import com.lumbridgeguide.bingo.data.PluginProgressData;
 import com.lumbridgeguide.bingo.data.PluginTileData;
 import lombok.experimental.UtilityClass;
 
@@ -21,23 +20,12 @@ public class TileState {
         return tile.getPoints() + (tile.getPoints() == 1 ? " point" : " points");
     }
 
-    public static long myProgress(PluginTileData tile, Long tracked) {
-        if (tracked != null) {
-            return tracked;
-        }
-        if (tile.getProgress() == null) {
-            return 0;
-        }
-        return tile.getProgress().stream().filter(PluginProgressData::isMine)
-                .mapToLong(PluginProgressData::getProgress).findFirst().orElse(0);
-    }
-
-    public static String progressText(PluginTileData tile, Long tracked) {
+    public static String progressText(PluginTileData tile, long progress) {
         long target = tile.target();
         if (target <= 0) {
             return "";
         }
-        return compact(myProgress(tile, tracked)) + " / " + compact(target);
+        return compact(progress) + " / " + compact(target);
     }
 
     public static String compact(long value) {

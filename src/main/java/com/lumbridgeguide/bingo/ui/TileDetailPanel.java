@@ -2,7 +2,6 @@ package com.lumbridgeguide.bingo.ui;
 
 import com.lumbridgeguide.bingo.TileProgressTracker;
 import com.lumbridgeguide.bingo.data.PluginBoardData;
-import com.lumbridgeguide.bingo.data.PluginProgressData;
 import com.lumbridgeguide.bingo.data.PluginTeamData;
 import com.lumbridgeguide.bingo.data.PluginTileData;
 import com.lumbridgeguide.bingo.data.ProofStatus;
@@ -28,7 +27,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.image.BufferedImage;
-import java.util.List;
 import java.util.function.BiConsumer;
 
 public class TileDetailPanel extends JPanel {
@@ -70,7 +68,7 @@ public class TileDetailPanel extends JPanel {
         if (tile.getDescription() != null && !tile.getDescription().isEmpty()) {
             addRow(Components.wrapped(tile.getDescription(), TEXT_WIDTH, Components.REGULAR, Theme.TEXT_SECONDARY), 10);
         }
-        addProgress(tile);
+        addProgress(tile, board);
         addGoal(tile);
         addClaimedBy(tile, board);
         addProof(tile);
@@ -112,15 +110,13 @@ public class TileDetailPanel extends JPanel {
         addRow(header, 0);
     }
 
-    private void addProgress(PluginTileData tile) {
+    private void addProgress(PluginTileData tile, PluginBoardData board) {
         long target = tile.target();
         if (target <= 0) {
             return;
         }
         boolean killCount = tile.getType() == TileType.KILL_COUNT;
-        List<PluginProgressData> team = tile.getProgress() == null ? List.of() : tile.getProgress();
-        Long tracked = progressTracker.progressFor(tile.getId());
-        long mine = TileState.myProgress(tile, tracked);
+        long mine = progressTracker.progressFor(board.getId(), tile.getId());
         boolean tracking = progressTracker.isTracking();
 
         addRow(Components.sectionHeader("Your progress"), 16);
@@ -139,20 +135,6 @@ public class TileDetailPanel extends JPanel {
         if (!tracking) {
             addRow(Components.wrapped("Turn on Track tile progress in the plugin settings to count this.",
                     TEXT_WIDTH, Components.SMALL, Theme.TEXT_MUTED), 6);
-        }
-
-        if (team.size() > 1) {
-            addRow(Components.sectionHeader("Team progress"), 16);
-            for (PluginProgressData teammate : team) {
-                JPanel row = new JPanel(new BorderLayout());
-                row.setOpaque(false);
-                row.add(Components.label(teammate.isMine() ? "You" : teammate.getName(),
-                        teammate.isMine() ? Components.BOLD : Components.REGULAR,
-                        teammate.isMine() ? Theme.TEXT_PRIMARY : Theme.TEXT_SECONDARY), BorderLayout.WEST);
-                row.add(Components.label(String.format("%,d", teammate.isMine() ? mine : teammate.getProgress()),
-                        Components.SMALL, Theme.TEXT_SECONDARY), BorderLayout.EAST);
-                addRow(row, 6);
-            }
         }
     }
 

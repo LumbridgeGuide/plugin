@@ -33,8 +33,8 @@ public class TileListPanel extends JPanel {
 
             List<PluginTileData> tiles = board.tiles().stream().sorted(order).collect(Collectors.toList());
             for (PluginTileData tile : tiles) {
-                Long tracked = progressTracker.progressFor(tile.getId());
-                TileRowPanel row = new TileRowPanel(tile, board, icons, tracked, () -> onTileSelected.accept(tile));
+                long progress = progressTracker.progressFor(board.getId(), tile.getId());
+                TileRowPanel row = new TileRowPanel(tile, board, icons, progress, () -> onTileSelected.accept(tile));
                 row.setAlignmentX(LEFT_ALIGNMENT);
                 add(row);
             }
