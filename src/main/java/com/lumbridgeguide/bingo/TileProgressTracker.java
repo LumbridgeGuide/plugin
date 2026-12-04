@@ -9,13 +9,15 @@ import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
+import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.HitsplatApplied;
+import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
-import net.runelite.client.events.NpcLootReceived;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -29,6 +31,7 @@ import java.util.function.BiConsumer;
 public class TileProgressTracker {
 
     public static final String BASELINE_KEY_PREFIX = "tileProgressBaseline.";
+    private static final int HIT_WINDOW_TICKS = 5;
     private static final Type BASELINE_TYPE = new TypeToken<Map<String, Long>>() { }.getType();
 
     private final Client client;
@@ -36,6 +39,7 @@ public class TileProgressTracker {
     private final BoardDataService boardDataService;
     private final TileProgressCounter counter;
 
+    private final Map<NPC, Integer> hitNpcs = new HashMap<>();
     private volatile boolean seedingAfterLogin = true;
 
     @Inject
@@ -63,6 +67,10 @@ public class TileProgressTracker {
 
     public void setOnTargetReached(BiConsumer<Map.Entry<PluginBoardData, PluginTileData>, Detection> listener) {
         counter.setOnTargetReached(listener);
+    }
+
+    public void setOnProgress(Runnable listener) {
+        counter.setOnProgress(listener);
     }
 
     public long progressFor(String boardId, String tileId) {
@@ -102,22 +110,43 @@ public class TileProgressTracker {
     }
 
     @Subscribe
-    public void onNpcLootReceived(NpcLootReceived event) {
-        NPC npc = event.getNpc();
-        if (npc != null && config.trackTileProgress()) {
-            counter.lootReceived(boardDataService.getRunningBoards(), npc.getName(), npc.getId());
+    public void onHitsplatApplied(HitsplatApplied event) {
+        if (!(event.getActor() instanceof NPC) || !event.getHitsplat().isMine() || !config.trackTileProgress()) {
+            return;
         }
+
+        NPC npc = (NPC) event.getActor();
+        if (boardDataService.getRunningBoards().stream().flatMap(board -> board.tiles().stream())
+                .anyMatch(tile -> tile.countsKillsOf(npc.getName(), npc.getId()))) {
+            hitNpcs.put(npc, client.getTickCount());
+        }
+    }
+
+    @Subscribe
+    public void onActorDeath(ActorDeath event) {
+        Integer hitTick = event.getActor() instanceof NPC ? hitNpcs.remove(event.getActor()) : null;
+        if (hitTick != null && client.getTickCount() - hitTick <= HIT_WINDOW_TICKS) {
+            NPC npc = (NPC) event.getActor();
+            counter.npcKilled(boardDataService.getRunningBoards(), npc.getName(), npc.getId());
+        }
+    }
+
+    @Subscribe
+    public void onNpcDespawned(NpcDespawned event) {
+        hitNpcs.remove(event.getNpc());
     }
 
     @Subscribe
     public void onGameTick(GameTick tick) {
         seedingAfterLogin = false;
+        hitNpcs.values().removeIf(hitTick -> client.getTickCount() - hitTick > HIT_WINDOW_TICKS);
     }
 
     @Subscribe
     public void onGameStateChanged(GameStateChanged event) {
         if (event.getGameState() == GameState.LOGIN_SCREEN) {
             counter.clearSession();
+            hitNpcs.clear();
             seedingAfterLogin = true;
         }
     }

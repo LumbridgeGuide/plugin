@@ -59,7 +59,7 @@ The plugin adds messages to your own chat box. Other players never see them. Eac
 
 - The plugin's settings, including your plugin key and the board you last viewed, in your RuneLite settings. The settings panel masks the key.
 - Proof waiting to be sent: the screenshot and its details under `.runelite/lumbridge-guide/proof/<account hash>/`, at most 10 per account. Each one is deleted once it is sent, you press Not now, or its board ends or the tile no longer needs proof.
-- Tile progress: your kill count and XP when tracking began on each tile, and kills counted from loot, in your RuneLite profile settings. This is never sent.
+- Tile progress: your kill count and XP when tracking began on each tile, and kills counted from NPCs you fought, in your RuneLite profile settings. This is never sent.
 - Bank tag tabs you make, through RuneLite's Bank Tags plugin, named `lg-<setup name>`. You can edit or delete them like any other tag tab.
 
 See the [privacy policy](https://lumbridge.guide/privacy) for how Lumbridge Guide keeps this data.

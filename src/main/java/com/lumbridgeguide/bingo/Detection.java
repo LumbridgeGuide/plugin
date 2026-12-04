@@ -21,7 +21,11 @@ public class Detection {
         return new Detection(DetectionEvent.KILL_COUNT, null, null, killCount.getMonster(), (int) killCount.getCount());
     }
 
-    public static Detection loot(int npcId, String npcName) {
+    public Detection kills(long kills) {
+        return new Detection(event, itemId, npcId, npcName, (int) kills);
+    }
+
+    public static Detection kill(int npcId, String npcName) {
         return new Detection(DetectionEvent.KILL_COUNT, null, npcId, npcName, null);
     }
 

@@ -42,9 +42,9 @@ public class TileProgressCounterTest {
     public void countsOrdinaryMonstersFromTheirLootForgivingHowTheHostTypedTheName() {
         PluginBoardData board = board(killTile("demons", "abyssal demons", 2));
 
-        counter.lootReceived(List.of(board), "Abyssal demon", 415);
-        counter.lootReceived(List.of(board), "Goblin", 3029);
-        counter.lootReceived(List.of(board), "Abyssal demon", 415);
+        counter.npcKilled(List.of(board), "Abyssal demon", 415);
+        counter.npcKilled(List.of(board), "Goblin", 3029);
+        counter.npcKilled(List.of(board), "Abyssal demon", 415);
 
         assertEquals(2, counter.progressFor("board", "demons"));
         assertEquals(List.of("demons"), reached);
@@ -54,12 +54,12 @@ public class TileProgressCounterTest {
     public void aBossKillWithLootAndMessageCountsOnceInEitherOrder() {
         PluginBoardData board = board(killTile("vork", "Vorkath", 5));
 
-        counter.lootReceived(List.of(board), "Vorkath", 8061);
+        counter.npcKilled(List.of(board), "Vorkath", 8061);
         chat(board, "Your Vorkath kill count is: 50.");
         assertEquals(1, counter.progressFor("board", "vork"));
 
         chat(board, "Your Vorkath kill count is: 51.");
-        counter.lootReceived(List.of(board), "Vorkath", 8061);
+        counter.npcKilled(List.of(board), "Vorkath", 8061);
         assertEquals(2, counter.progressFor("board", "vork"));
     }
 
@@ -67,11 +67,11 @@ public class TileProgressCounterTest {
     public void progressSurvivesARestart() {
         PluginBoardData board = board(killTile("vork", "Vorkath", 5), killTile("demons", "Abyssal demon", 5));
         chat(board, "Your Vorkath kill count is: 50.");
-        counter.lootReceived(List.of(board), "Abyssal demon", 415);
+        counter.npcKilled(List.of(board), "Abyssal demon", 415);
 
         counter = newSession();
         chat(board, "Your Vorkath kill count is: 52.");
-        counter.lootReceived(List.of(board), "Abyssal demon", 415);
+        counter.npcKilled(List.of(board), "Abyssal demon", 415);
 
         assertEquals(3, counter.progressFor("board", "vork"));
         assertEquals(2, counter.progressFor("board", "demons"));
