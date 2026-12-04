@@ -18,6 +18,9 @@ public class TileProgressCounter {
     private final Map<String, Long> progress = new ConcurrentHashMap<>();
 
     @Setter
+    private Runnable onProgress = () -> { };
+
+    @Setter
     private BiConsumer<Map.Entry<PluginBoardData, PluginTileData>, Detection> onTargetReached = (tile, seen) -> { };
 
     public void killCountSeen(List<PluginBoardData> boards, KillCount killCount) {
@@ -36,8 +39,8 @@ public class TileProgressCounter {
         }
     }
 
-    public void lootReceived(List<PluginBoardData> boards, String npcName, int npcId) {
-        Detection detection = Detection.loot(npcId, npcName);
+    public void npcKilled(List<PluginBoardData> boards, String npcName, int npcId) {
+        Detection detection = Detection.kill(npcId, npcName);
         for (PluginBoardData board : boards) {
             BoardBaselines baselines = BoardBaselines.load(store, board.getId());
             for (PluginTileData tile : board.tiles()) {
@@ -89,10 +92,14 @@ public class TileProgressCounter {
                         Detection detection) {
         long value = Math.max(0, amount);
         Long previous = progress.put(tile.getId(), value);
+        if (previous == null || previous != value) {
+            onProgress.run();
+        }
         long target = tile.target();
         boolean reachedNow = target > 0 && value >= target && (previous == null || previous < target);
         if (mayComplete && reachedNow) {
-            onTargetReached.accept(Map.entry(board, tile), detection);
+            onTargetReached.accept(Map.entry(board, tile),
+                    detection.getEvent() == DetectionEvent.KILL_COUNT ? detection.kills(value) : detection);
         }
     }
 }
