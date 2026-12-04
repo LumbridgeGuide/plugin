@@ -135,8 +135,12 @@ public class LumbridgeGuideClient {
             }
 
             @Override
-            public void onResponse(@Nonnull Call call, @Nonnull Response response) throws IOException {
-                deliver(read(response), response.isSuccessful(), request.url().encodedPath(), onSuccess, onFailure);
+            public void onResponse(@Nonnull Call call, @Nonnull Response response) {
+                try {
+                    deliver(read(response), response.isSuccessful(), request.url().encodedPath(), onSuccess, onFailure);
+                } catch (IOException exception) {
+                    onFailure(call, exception);
+                }
             }
         });
     }

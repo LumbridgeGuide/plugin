@@ -270,13 +270,16 @@ public class ProofService {
     }
 
     private void offer(PluginBoardData board, PluginTileData tile, String reason, Detection detection) {
-        if (!config.offerProof() || !isOpenForMyTeam(board, tile) || tile.isProofPending()
-                || !offeredTiles.add(key(board.getId(), tile.getId()))) {
+        String key = key(board.getId(), tile.getId());
+        if (!config.offerProof() || !isOpenForMyTeam(board, tile) || tile.isProofPending() || !offeredTiles.add(key)) {
             return;
         }
 
         popup.show("Proof ready to send", Text.escapeJagex(tile.getTitle()) + "<br>"
-                + Text.escapeJagex(board.getTitle()), () -> capture(board, tile, reason, detection));
+                + Text.escapeJagex(board.getTitle()), () -> capture(board, tile, reason, detection), () -> {
+                    offeredTiles.remove(key);
+                    progressTracker.rearm(tile.getId());
+                });
     }
 
     private void capture(PluginBoardData board, PluginTileData tile, String reason, Detection detection) {

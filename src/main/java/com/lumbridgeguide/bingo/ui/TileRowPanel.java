@@ -24,7 +24,7 @@ import java.awt.event.MouseEvent;
 
 public class TileRowPanel extends JPanel {
 
-    public TileRowPanel(PluginTileData tile, PluginBoardData board, TileIcons icons, Long tracked, Runnable onClick) {
+    public TileRowPanel(PluginTileData tile, PluginBoardData board, TileIcons icons, long progress, Runnable onClick) {
         super(new BorderLayout(8, 0));
         setBackground(Theme.SURFACE_RAISED);
         setOpaque(false);
@@ -37,7 +37,7 @@ public class TileRowPanel extends JPanel {
         Color teamColour = mine ? Theme.parseTeamColour(board.getMyTeam().getColor()) : null;
 
         add(iconHolder(tile, icons, takenByOther), BorderLayout.WEST);
-        add(textColumn(tile, board, tracked, mine, takenByOther, teamColour), BorderLayout.CENTER);
+        add(textColumn(tile, board, progress, mine, takenByOther, teamColour), BorderLayout.CENTER);
         add(trailing(tile, mine, teamColour), BorderLayout.EAST);
         installHover(onClick);
     }
@@ -59,16 +59,15 @@ public class TileRowPanel extends JPanel {
         return iconHolder;
     }
 
-    private static JPanel textColumn(PluginTileData tile, PluginBoardData board, Long tracked, boolean mine,
+    private static JPanel textColumn(PluginTileData tile, PluginBoardData board, long progress, boolean mine,
                                      boolean takenByOther, Color teamColour) {
         JPanel textColumn = new JPanel();
         textColumn.setLayout(new BoxLayout(textColumn, BoxLayout.Y_AXIS));
         textColumn.setOpaque(false);
         JLabel title = Components.label(tile.getTitle(), Components.REGULAR,
                 takenByOther ? Theme.TEXT_SECONDARY : Theme.TEXT_PRIMARY);
-        title.setToolTipText(tile.getTitle());
         textColumn.add(title);
-        JLabel meta = Components.label(metaText(tile, board, mine, tracked), Components.SMALL,
+        JLabel meta = Components.label(metaText(tile, board, mine, progress), Components.SMALL,
                 mine ? teamColour : Theme.TEXT_MUTED);
         meta.setBorder(new EmptyBorder(1, 0, 0, 0));
         textColumn.add(meta);
@@ -116,16 +115,16 @@ public class TileRowPanel extends JPanel {
         return holder;
     }
 
-    private static String metaText(PluginTileData tile, PluginBoardData board, boolean mine, Long tracked) {
+    private static String metaText(PluginTileData tile, PluginBoardData board, boolean mine, long progress) {
         if (mine) {
             return "Your team";
         }
         if (tile.isClaimed()) {
             return TileState.claimingTeamName(tile);
         }
-        String progress = TileState.progressText(tile, tracked);
-        if (!progress.isEmpty()) {
-            return progress;
+        String progressText = TileState.progressText(tile, progress);
+        if (!progressText.isEmpty()) {
+            return progressText;
         }
         String points = TileState.pointsLabel(tile, board);
         return points != null ? points : TileText.typeName(tile);

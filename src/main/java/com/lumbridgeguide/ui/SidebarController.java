@@ -32,6 +32,7 @@ public class SidebarController {
     private final ClientToolbar clientToolbar;
     private final BoardDataService boardDataService;
     private final Provider<SidebarPanel> panelProvider;
+    private final TileProgressTracker progressTracker;
 
     private SidebarPanel panel;
     private NavigationButton navigationButton;
@@ -41,6 +42,7 @@ public class SidebarController {
     public void startUp() {
         Theme.setAccent(config.accentColour());
         addPanel();
+        progressTracker.setOnProgress(this::refreshPanel);
         boardDataService.refresh(this::refreshPanel);
         lastBoardRefresh = Instant.now();
     }
