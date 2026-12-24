@@ -12,4 +12,5 @@ public class PluginPollRequest {
     private Map<String, Long> boards;
     private Long cursor;
     private List<Long> ack;
+    private boolean changesOnly;
 }

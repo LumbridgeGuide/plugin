@@ -3,61 +3,51 @@ package com.lumbridgeguide.bingo;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.lumbridgeguide.LumbridgeGuideConfig;
-import com.lumbridgeguide.api.ApiResponse;
-import com.lumbridgeguide.api.LumbridgeGuideClient;
 import com.lumbridgeguide.bingo.data.PluginBoardData;
 import com.lumbridgeguide.bingo.data.PluginTileData;
-import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
+import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.HitsplatApplied;
+import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
-import net.runelite.client.events.NpcLootReceived;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.lang.reflect.Type;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.BiConsumer;
 
-@Slf4j
 @Singleton
 public class TileProgressTracker {
 
     public static final String BASELINE_KEY_PREFIX = "tileProgressBaseline.";
-    private static final Duration REPORT_INTERVAL = Duration.ofMinutes(1);
+    private static final int HIT_WINDOW_TICKS = 5;
     private static final Type BASELINE_TYPE = new TypeToken<Map<String, Long>>() { }.getType();
 
     private final Client client;
     private final LumbridgeGuideConfig config;
     private final BoardDataService boardDataService;
-    private final LumbridgeGuideClient apiClient;
     private final TileProgressCounter counter;
 
-    private Instant lastReport = Instant.EPOCH;
+    private final Map<NPC, Integer> hitNpcs = new HashMap<>();
     private volatile boolean seedingAfterLogin = true;
 
     @Inject
     public TileProgressTracker(Client client, ConfigManager configManager, LumbridgeGuideConfig config,
-                               BoardDataService boardDataService, LumbridgeGuideClient apiClient, Gson gson) {
+                               BoardDataService boardDataService, Gson gson) {
         this.client = client;
         this.config = config;
         this.boardDataService = boardDataService;
-        this.apiClient = apiClient;
         this.counter = new TileProgressCounter(new BaselineStore() {
             @Override
             public Map<String, Long> load(String boardId) {
@@ -79,8 +69,12 @@ public class TileProgressTracker {
         counter.setOnTargetReached(listener);
     }
 
-    public Long progressFor(String tileId) {
-        return counter.progressFor(tileId);
+    public void setOnProgress(Runnable listener) {
+        counter.setOnProgress(listener);
+    }
+
+    public long progressFor(String boardId, String tileId) {
+        return counter.progressFor(boardId, tileId);
     }
 
     public Optional<XpReading> xpReading(PluginBoardData board, PluginTileData tile) {
@@ -116,46 +110,43 @@ public class TileProgressTracker {
     }
 
     @Subscribe
-    public void onNpcLootReceived(NpcLootReceived event) {
-        NPC npc = event.getNpc();
-        if (npc != null && config.trackTileProgress()) {
-            counter.lootReceived(boardDataService.getRunningBoards(), npc.getName(), npc.getId());
+    public void onHitsplatApplied(HitsplatApplied event) {
+        if (!(event.getActor() instanceof NPC) || !event.getHitsplat().isMine() || !config.trackTileProgress()) {
+            return;
         }
+
+        NPC npc = (NPC) event.getActor();
+        if (boardDataService.getRunningBoards().stream().flatMap(board -> board.tiles().stream())
+                .anyMatch(tile -> tile.countsKillsOf(npc.getName(), npc.getId()))) {
+            hitNpcs.put(npc, client.getTickCount());
+        }
+    }
+
+    @Subscribe
+    public void onActorDeath(ActorDeath event) {
+        Integer hitTick = event.getActor() instanceof NPC ? hitNpcs.remove(event.getActor()) : null;
+        if (hitTick != null && client.getTickCount() - hitTick <= HIT_WINDOW_TICKS) {
+            NPC npc = (NPC) event.getActor();
+            counter.npcKilled(boardDataService.getRunningBoards(), npc.getName(), npc.getId());
+        }
+    }
+
+    @Subscribe
+    public void onNpcDespawned(NpcDespawned event) {
+        hitNpcs.remove(event.getNpc());
     }
 
     @Subscribe
     public void onGameTick(GameTick tick) {
         seedingAfterLogin = false;
-        if (!counter.hasChanges() || !apiClient.hasApiKey()
-                || Duration.between(lastReport, Instant.now()).compareTo(REPORT_INTERVAL) < 0) {
-            return;
-        }
-        lastReport = Instant.now();
-        for (Map.Entry<String, Set<String>> changed : counter.takeChanged().entrySet()) {
-            String boardId = changed.getKey();
-            Set<String> tileIds = changed.getValue();
-            List<Map<String, Object>> entries = new ArrayList<>();
-            for (String tileId : tileIds) {
-                Map<String, Object> entry = new HashMap<>();
-                entry.put("tileId", tileId);
-                entry.put("progress", Objects.requireNonNullElse(counter.progressFor(tileId), 0L));
-                entries.add(entry);
-            }
-            apiClient.post("/plugin/bingo/" + boardId + "/progress", Map.of("entries", entries),
-                    response -> { },
-                    response -> {
-                        log.debug("Progress report failed with status {}", response.getStatusCode());
-                        if (response.getStatusCode() == ApiResponse.NETWORK_ERROR || response.getStatusCode() >= 500) {
-                            counter.markChanged(boardId, tileIds);
-                        }
-                    });
-        }
+        hitNpcs.values().removeIf(hitTick -> client.getTickCount() - hitTick > HIT_WINDOW_TICKS);
     }
 
     @Subscribe
     public void onGameStateChanged(GameStateChanged event) {
         if (event.getGameState() == GameState.LOGIN_SCREEN) {
             counter.clearSession();
+            hitNpcs.clear();
             seedingAfterLogin = true;
         }
     }

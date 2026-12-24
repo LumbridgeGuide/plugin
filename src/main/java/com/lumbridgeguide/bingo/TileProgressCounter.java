@@ -6,10 +6,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import net.runelite.api.Skill;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
@@ -18,7 +16,9 @@ public class TileProgressCounter {
 
     private final BaselineStore store;
     private final Map<String, Long> progress = new ConcurrentHashMap<>();
-    private final Map<String, Set<String>> changedTilesByBoard = new ConcurrentHashMap<>();
+
+    @Setter
+    private Runnable onProgress = () -> { };
 
     @Setter
     private BiConsumer<Map.Entry<PluginBoardData, PluginTileData>, Detection> onTargetReached = (tile, seen) -> { };
@@ -39,8 +39,8 @@ public class TileProgressCounter {
         }
     }
 
-    public void lootReceived(List<PluginBoardData> boards, String npcName, int npcId) {
-        Detection detection = Detection.loot(npcId, npcName);
+    public void npcKilled(List<PluginBoardData> boards, String npcName, int npcId) {
+        Detection detection = Detection.kill(npcId, npcName);
         for (PluginBoardData board : boards) {
             BoardBaselines baselines = BoardBaselines.load(store, board.getId());
             for (PluginTileData tile : board.tiles()) {
@@ -75,31 +75,17 @@ public class TileProgressCounter {
         return baseline == null ? null : Math.max(0, totalXp - baseline);
     }
 
-    public Long progressFor(String tileId) {
-        return progress.get(tileId);
+    public long progressFor(String boardId, String tileId) {
+        Long session = progress.get(tileId);
+        return session != null ? session : BoardBaselines.load(store, boardId).lootKills(tileId);
     }
 
     public void rearm(String tileId) {
         progress.remove(tileId);
     }
 
-    public Map<String, Set<String>> takeChanged() {
-        Map<String, Set<String>> taken = new HashMap<>(changedTilesByBoard);
-        changedTilesByBoard.keySet().removeAll(taken.keySet());
-        return taken;
-    }
-
-    public void markChanged(String boardId, Set<String> tileIds) {
-        changedTilesByBoard.computeIfAbsent(boardId, id -> ConcurrentHashMap.newKeySet()).addAll(tileIds);
-    }
-
-    public boolean hasChanges() {
-        return !changedTilesByBoard.isEmpty();
-    }
-
     public void clearSession() {
         progress.clear();
-        changedTilesByBoard.clear();
     }
 
     private void record(PluginBoardData board, PluginTileData tile, long amount, boolean mayComplete,
@@ -107,13 +93,13 @@ public class TileProgressCounter {
         long value = Math.max(0, amount);
         Long previous = progress.put(tile.getId(), value);
         if (previous == null || previous != value) {
-            markChanged(board.getId(), Set.of(tile.getId()));
+            onProgress.run();
         }
-
         long target = tile.target();
         boolean reachedNow = target > 0 && value >= target && (previous == null || previous < target);
         if (mayComplete && reachedNow) {
-            onTargetReached.accept(Map.entry(board, tile), detection);
+            onTargetReached.accept(Map.entry(board, tile),
+                    detection.getEvent() == DetectionEvent.KILL_COUNT ? detection.kills(value) : detection);
         }
     }
 }
